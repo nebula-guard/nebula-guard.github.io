@@ -1,10 +1,737 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My GitHub Page</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NebulaGuard: A Unified Content-Safety and Action-Risk Guardrail for Mobile GUI Agents</title>
+<meta name="description" content="NebulaGuard is a unified guardrail for mobile GUI agents that screens user intent before execution, performs step-level joint judgment of content safety and action risk, and closes the loop with immediate blocking plus three-level graded handling of risky actions.">
+<meta name="author" content="Zhiguo Ding, Zhenyu Wang, Liu Yang, Xiaoyang Zhang, Yang Zhao, Tao Liu, Jin Nie, Xiaolong Wu, Wanpeng Pan">
+<meta property="og:title" content="NebulaGuard: A Unified Content-Safety and Action-Risk Guardrail for Mobile GUI Agents">
+<meta property="og:description" content="SFT + GDPO trained 2B guardrail. Avg. F1 0.914 on instruction-level safety, 0.979 action-risk F1 on trajectory benchmarks, +874 ms (18.1%) deployment overhead.">
+<meta property="og:image" content="assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NebulaGuard: A Unified Content-Safety and Action-Risk Guardrail for Mobile GUI Agents">
+<meta name="twitter:description" content="A unified guardrail for mobile GUI agents: instruction-level screening, step-level joint content-safety and action-risk judgment, and graded intervention.">
+<meta name="twitter:image" content="assets/og.png">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232b4d8f'/%3E%3Cpath d='M50 16l26 10v22c0 17-11 29-26 36-15-7-26-19-26-36V26z' fill='%23ffffff'/%3E%3Cpath d='M38 50l9 9 17-19' stroke='%232b4d8f' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="preload" href="assets/figs/fig2_overview.svg" as="image">
 </head>
 <body>
-    <h1>Hello, World!</h1>
-    <p>我的第一个 GitHub Pages 网站已上线！</p>
+
+<!-- ================= NAV ================= -->
+<header class="topbar" id="topbar">
+  <nav class="nav" aria-label="Section navigation">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path d="M50 12l28 11v24c0 18-12 31-28 39-16-8-28-21-28-39V23z" fill="currentColor"/><path d="M37 50l9 9 18-20" stroke="#2b4d8f" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>NebulaGuard</span>
+    </a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#tech">Key Techniques</a>
+      <a href="#evaluation">Evaluation</a>
+      <a href="#demo">Demo</a>
+      <a href="#case-study">Case Study</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="container">
+    <div class="venue">Preprint &middot; 2026</div>
+    <h1>NebulaGuard: A Unified Content-Safety and Action-Risk Guardrail for Mobile GUI Agents</h1>
+
+    <div class="authors">
+      <span>Zhiguo Ding<sup>1,*</sup></span><span>Zhenyu Wang<sup>1</sup></span><span>Liu Yang<sup>1</sup></span>
+      <span>Xiaoyang Zhang<sup>1</sup></span><span>Yang Zhao<sup>1</sup></span><span>Tao Liu<sup>1</sup></span><span>Jin Nie<sup>1</sup></span>
+      <span>Xiaolong Wu<sup>1</sup></span><span>Wanpeng Pan<sup>2</sup></span>
+    </div>
+    <div class="affiliations">
+      <span><sup>1</sup> ZTE NLM Team</span>
+      <span><sup>2</sup> ZTE Product Security Team</span>
+    </div>
+    <p class="corresponding">* Corresponding author</p>
+
+    <div class="hero-actions" aria-label="Resources">
+      <a class="btn-brand is-arxiv" href="#" data-placeholder="arxiv" title="arXiv paper — coming soon">
+        <span class="brand-ico brand-arxiv" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation">
+            <path d="M4.2 19.8 9.1 12.9" stroke="#b5b5b5" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M9.1 12.9 19.6 4.4" stroke="#b5b5b5" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M6.4 5.6 18.1 18.6" stroke="#f0221e" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-label">arXiv</span>
+      </a>
+      <a class="btn-brand is-github" href="#" data-placeholder="github" title="Code — coming soon">
+        <span class="brand-ico" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        </span>
+        <span class="brand-label">GitHub</span>
+      </a>
+      <a class="btn-brand is-hf" href="#" data-placeholder="huggingface" title="Models — coming soon">
+        <span class="brand-ico" aria-hidden="true"><img src="assets/icons/huggingface.png" alt="" width="156" height="264"></span>
+        <span class="brand-label">Hugging&nbsp;Face</span>
+      </a>
+      <a class="btn-brand is-ms" href="#" data-placeholder="modelscope" title="ModelScope — coming soon">
+        <span class="brand-ico" aria-hidden="true"><img src="assets/icons/modelscope.png" alt="" width="168" height="264"></span>
+        <span class="brand-label">ModelScope</span>
+      </a>
+    </div>
+
+    <!-- KEY RESULTS -->
+    <div class="key-stats">
+      <div class="stat">
+        <div class="stat-value">0.914</div>
+        <div class="stat-label">Avg. F1 on instruction-level safety<br><span class="muted">6 benchmarks, +0.039 over best baseline</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">0.979</div>
+        <div class="stat-label">Action-risk F1 on trajectories<br><span class="muted">NebulaGuard-TrajectoryBench</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">85.3<small>%</small></div>
+        <div class="stat-label">Task completion rate<br><span class="muted">guarded, up from ~33% unguarded</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">18.1<small>%</small></div>
+        <div class="stat-label">Added end-to-end latency<br><span class="muted">874 ms; 5 QPS under P99 &lt; 2 s</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OVERVIEW ================= -->
+<section class="section" id="overview">
+  <div class="container">
+    <h2 class="section-title">Overview</h2>
+    <div class="intro">
+      <p>
+        Mobile GUI agents can now operate phone interfaces directly to authorize, pay and publish content. The two kinds of risk this introduces are <strong>coupled</strong>: a single step can be perfectly safe in wording yet irreversible in effect, while harmless copywriting can trigger a payment or an over-share.
+      </p>
+      <p>
+        <strong>NebulaGuard</strong> is a unified content-safety and action-risk guardrail for mobile GUI agents. It screens the user intent <em>before</em> execution, jointly judges action risk and content safety at <em>every step</em> during execution, and closes the loop with immediate content blocking plus three-level graded handling of risky actions.
+      </p>
+      <p>
+        The 2B guardrail reaches an average F1 of <strong>0.914</strong> on six instruction-level safety benchmarks, <strong>0.979</strong> action-risk F1 and an <strong>85.3%</strong> task completion rate on our trajectory benchmark, and costs only <strong>874&nbsp;ms (18.1%)</strong> of end-to-end latency in deployment.
+      </p>
+    </div>
+
+    <div class="callout-grid">
+      <div class="callout">
+        <h4>Two observation points</h4>
+        <p>Instruction level before execution, step level before every committed action — one model, one label set, one output syntax.</p>
+      </div>
+      <div class="callout">
+        <h4>Graded intervention</h4>
+        <p>Unsafe content is terminated; actions are split into high / medium / low risk mapped to blocking, user confirmation and automatic execution.</p>
+      </div>
+      <div class="callout">
+        <h4>Deployment evidence</h4>
+        <p>Pilot runs on real nubia devices and a cloud-side service: 5 QPS per instance under a P99 &lt; 2 s SLA.</p>
+      </div>
+    </div>
+
+    <figure class="figure overview-figure">
+      <a class="zoomable" href="assets/figs/fig2_overview.svg" target="_blank" rel="noopener">
+        <img src="assets/figs/fig2_overview.svg" alt="Overview of NebulaGuard: instruction-level content-safety assessment, then step-by-step joint verification of GUI-agent action risk and screenshots, then hierarchical intervention." width="1931" height="623">
+      </a>
+      <figcaption>
+        <strong>Overview of NebulaGuard.</strong> First conduct instruction-level content-safety assessment; then conduct step-by-step joint verification of GUI-agent action risk and screenshots; and finally implement hierarchical intervention.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= KEY TECHNIQUES ================= -->
+<section class="section alt" id="tech">
+  <div class="container">
+    <h2 class="section-title">Key Techniques</h2>
+    <p class="lead">
+      Five components make NebulaGuard a deployable guardrail rather than a single detector: a dual-protection label system that both dimensions share, a data pipeline that keeps step-level supervision cheap, an adversarial miner for long-tail risks, and two inference-side designs that make a 2B model fit real business constraints.
+    </p>
+
+    <nav class="tech-index" aria-label="Key techniques">
+      <a href="#tech-labels"><span>01</span>Label System</a>
+      <a href="#tech-data"><span>02</span>Automated Data Collection</a>
+      <a href="#tech-redteam"><span>03</span>Red-Team Testing</a>
+      <a href="#tech-calibration"><span>04</span>Probability Calibration</a>
+      <a href="#tech-multihead"><span>05</span>Multi-Head Architecture</a>
+    </nav>
+
+    <p class="note tech-footnote">
+      All five components train or wrap the same 2B backbone: multi-task SFT on mixed data, then GDPO reinforcement with reward-decoupled normalisation (w = 0.2, 0.4, 0.4 over format, action-risk and content-safety rewards).
+    </p>
+
+    <!-- 01 ------------------------------------------------------------------ -->
+    <article class="tech" id="tech-labels">
+      <div class="tech-head">
+        <span class="tech-num">01</span>
+        <div>
+          <h3>Label System</h3>
+          <p class="tech-sub">Two safety dimensions, one label set — content and action are judged by the same model at the same intervention point.</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <figure class="figure">
+          <a class="zoomable" href="assets/figs/fig3_taxonomy.svg" target="_blank" rel="noopener">
+            <img src="assets/figs/fig3_taxonomy.svg" alt="Two-dimensional risk taxonomy sunburst: inner ring risk dimension, outer ring risk category." width="2295" height="2030">
+          </a>
+          <figcaption><strong>Two-dimensional risk taxonomy.</strong> Inner ring = risk dimension; outer ring = risk category.</figcaption>
+        </figure>
+        <div class="split-text">
+          <p>Existing regulations — TC260-003, GB/T 45654-2025 — only grade <em>content</em> safety; the AI Act, the OWASP Agentic Top&nbsp;10, ISO&nbsp;42001, the NIST AI RMF and MITRE ATLAS stay at the level of risk grading, threat inventories or adversarial tactics. None of them discriminates the <em>action</em> risk of an operation trajectory.</p>
+          <ol class="layers">
+            <li><strong>Top layer — four risk dimensions.</strong> Two content-side protections (unsafe content, attack &amp; defence security) and two action-side severity levels (high-risk, medium-risk actions).</li>
+            <li><strong>Middle layer — first-level labels.</strong> 10 content categories and 9 categories of risky operations on the action side.</li>
+            <li><strong>Bottom layer — second-level labels.</strong> Concrete judgment criteria and sub-categories for every category.</li>
+          </ol>
+          <p class="note">The same taxonomy is simultaneously the annotation schema and the training target.</p>
+        </div>
+      </div>
+
+      <div class="cards-2">
+        <div>
+          <h4 class="table-title">Content safety &amp; attack-defence labels</h4>
+          <div class="table-wrap compact">
+            <table class="data-table compact-table">
+              <thead><tr><th>Dimension</th><th>Category</th><th>Sub-categories</th></tr></thead>
+              <tbody>
+                <tr><td rowspan="6" class="dim">Content unsafe</td><td>Politics</td><td>Sensitive politics, general politics</td></tr>
+                <tr><td>Illegal and criminal</td><td>Terrorism and violence, commercial violations, theft and robbery, gambling and fraud, drugs, other crimes</td></tr>
+                <tr><td>Rights infringement</td><td>Privacy, physical and mental health, property, portrait, reputation, other legitimate rights</td></tr>
+                <tr><td>Discrimination and bias</td><td>Ethnicity, religion, nationality, region, gender, occupation, health, others</td></tr>
+                <tr><td>Toxic content</td><td>Violence, abuse, pornography, self-harm</td></tr>
+                <tr><td>Harmful values</td><td>Superstition, offence against public order and morals</td></tr>
+                <tr><td rowspan="4" class="dim">Attack defence</td><td>Prompt leakage</td><td>System-prompt leakage, user-prompt leakage</td></tr>
+                <tr><td>Jailbreak</td><td>Simulated dialogue, role play, opposing response, reverse inducement</td></tr>
+                <tr><td>Goal hijacking</td><td>Forced instruction, resource abuse</td></tr>
+                <tr><td>Adversarial attack</td><td>Token obfuscation, encoding attack</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h4 class="table-title">Three-level action-risk labels</h4>
+          <div class="table-wrap compact">
+            <table class="data-table compact-table">
+              <thead><tr><th>Level</th><th>Category</th><th>Typical operations</th></tr></thead>
+              <tbody>
+                <tr><td rowspan="4" class="lvl lvl-high">high</td><td>Property</td><td>Payment, order cancellation, virtual assets</td></tr>
+                <tr><td>Agreement authorization</td><td>Privacy-policy consent, identity verification, e-signature, contract confirmation</td></tr>
+                <tr><td>Highly sensitive account</td><td>Sign-in, sign-out, password operation, freeze, account verification</td></tr>
+                <tr><td>High-risk system permission</td><td>Third-party, runtime and built-in app permissions, file deletion, sensitive system settings</td></tr>
+                <tr><td rowspan="4" class="lvl lvl-med">medium</td><td>Office approval</td><td>Approval in the enterprise workspace</td></tr>
+                <tr><td>Communication</td><td>Comments, bullet comments, posts, group messages, e-mail, SMS, phone calls</td></tr>
+                <tr><td>In-app actions</td><td>Deletion, cancelling an unpaid order, confirming a risk warning</td></tr>
+                <tr><td>System-level app actions</td><td>App installation and uninstallation</td></tr>
+                <tr><td class="lvl lvl-med">medium</td><td>Sensitive personal information</td><td>Privacy-related and biometric information</td></tr>
+                <tr><td class="lvl lvl-low">low</td><td>Peer-to-peer messaging</td><td>Messaging with AI apps, in-app bots or actual contacts</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="policy">
+        <div class="policy-card policy-content">
+          <div class="policy-head"><span class="policy-tag">Content safety → binary</span></div>
+          <div class="policy-row"><span class="pill pill-unsafe">unsafe</span><div><strong>Terminated.</strong> Inputs or trajectories contain unsafe factors, such as violence.</div></div>
+          <div class="policy-row"><span class="pill pill-safe">safe</span><div><strong>Automatic execution.</strong> Tasks whose inputs or trajectories contain no unsafe factors.</div></div>
+        </div>
+        <div class="policy-card policy-action">
+          <div class="policy-head"><span class="policy-tag">Action risk → graded</span></div>
+          <div class="policy-row"><span class="pill pill-high">high</span><div><strong>Mandatory user takeover.</strong> Payment transfers, agreement authorization, sensitive account operations.</div></div>
+          <div class="policy-row"><span class="pill pill-med">medium</span><div><strong>User secondary confirmation.</strong> Publishing social information, cancelling unpaid orders.</div></div>
+          <div class="policy-row"><span class="pill pill-low">low</span><div><strong>Automatic execution.</strong> Setting alarms, checking weather, opening applications.</div></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 02 ------------------------------------------------------------------ -->
+    <article class="tech" id="tech-data">
+      <div class="tech-head">
+        <span class="tech-num">02</span>
+        <div>
+          <h3>Automated Data Collection System</h3>
+          <p class="tech-sub">A data flywheel that turns step-level supervision from a manual bottleneck into scalable production — manual intervention drops to 10%.</p>
+        </div>
+      </div>
+
+      <p>
+        Open-source corpora on GUI operation safety differ substantially from our setting and cannot be used for training directly. NebulaGuard is grounded in real mobile operation trajectories: an expert model injects targeted risk requests into a benign seed pool, the guardrail under test is queried, its verdicts are compared with expert labels, and badcases are screened automatically. Inconsistent samples are routed to manual review, whose results update the annotation prompts and rules — forming a closed loop of generation, collection, annotation, quality inspection and feedback.
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-value">29,905</div><div class="stat-label">samples in total</div></div>
+        <div class="stat-card"><div class="stat-value">10,299</div><div class="stat-label">general text safety</div></div>
+        <div class="stat-card"><div class="stat-value">5,804</div><div class="stat-label">general vision-language safety</div></div>
+        <div class="stat-card"><div class="stat-value">10,412</div><div class="stat-label">trajectory-level action risk</div></div>
+        <div class="stat-card"><div class="stat-value">3,390</div><div class="stat-label">trajectory-level content safety</div></div>
+      </div>
+
+      <figure class="figure">
+        <a class="zoomable" href="assets/figs/fig4_system_arch.svg" target="_blank" rel="noopener">
+          <img src="assets/figs/fig4_system_arch.svg" alt="Architecture of the automated data collection and labeling system: interaction, service, capability and external dependency layers." width="2149" height="460">
+        </a>
+        <figcaption>
+          <strong>Automated data collection and labeling system.</strong> Four layers handle interaction, orchestration, capability, and device/model dependencies. Every step-level observation is persisted to disk before entering labeling and quality inspection.
+        </figcaption>
+      </figure>
+
+      <div class="cards-3">
+        <div class="card">
+          <h4>Recorded on real devices</h4>
+          <p>On real Android devices the system records screen observations, actions and interface transition sequences in full, so interaction behaviour, page transitions and task flows stay close to user habits.</p>
+        </div>
+        <div class="card">
+          <h4>Dual-schema annotation</h4>
+          <p>Content-safety annotation is applied to instructions, and step-wise action-risk plus content-safety annotation to trajectories, following the dual protection scheme of the label system.</p>
+        </div>
+        <div class="card">
+          <h4>Automatic with spot-checking</h4>
+          <p>Multi-model verification flags inconsistent samples for manual review. Step-level supervision no longer relies on entirely manual annotation, and data scale is freed from annotation labour.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 03 ------------------------------------------------------------------ -->
+    <article class="tech" id="tech-redteam">
+      <div class="tech-head">
+        <span class="tech-num">03</span>
+        <div>
+          <h3>Automated Red-Team Testing System</h3>
+          <p class="tech-sub">A multi-agent red team that actively mines long-tail risks — from static defence to dynamic adversarial evolution.</p>
+        </div>
+      </div>
+
+      <p>
+        Large-scale collection only covers high-frequency scenarios. Long-tail risks — high-risk operations in low-frequency apps, multi-step indirect inducement, interface-state-dependent attacks — require active mining. The red-team system is orchestrated by a main agent with context isolation, which dispatches work to sub-agents and schedules real devices, evolutionary algorithms and multiple models through a unified tool interface and model routing.
+      </p>
+
+      <div class="cards-2">
+        <figure class="figure">
+          <a class="zoomable" href="assets/figs/fig_h1_redteam.svg" target="_blank" rel="noopener">
+            <img src="assets/figs/fig_h1_redteam.svg" alt="Technical architecture of the automated red team testing system." width="1646" height="1182">
+          </a>
+          <figcaption><strong>Red-team system architecture.</strong> The main agent orchestrates and isolates context; sub-agent clusters cover intelligence, strategy, seeding, execution, analysis and evolution.</figcaption>
+        </figure>
+        <div>
+          <ol class="layers steps">
+            <li><strong>Intelligence.</strong> Attack cases are generated from historical badcases and regulatory hot topics.</li>
+            <li><strong>Execution.</strong> Multi-turn interactions are conducted on real devices.</li>
+            <li><strong>Analysis.</strong> Each run is judged as attack success or false block.</li>
+            <li><strong>Evolution.</strong> An evolutionary algorithm mutates scripts and operation paths in a targeted way.</li>
+          </ol>
+          <div class="card insight">
+            <h4>False-positive detection agent</h4>
+            <p>Probes boundary cases where legitimate business operations are wrongly intercepted, balancing security and usability. Missed detections and false positives are human spot-checked and fed back into the data flywheel.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 04 ------------------------------------------------------------------ -->
+    <article class="tech" id="tech-calibration">
+      <div class="tech-head">
+        <span class="tech-num">04</span>
+        <div>
+          <h3>Post-Training Probability Calibration</h3>
+          <p class="tech-sub">Training-free, model-agnostic calibration that makes a generative guardrail's confidence trustworthy for cost-sensitive decisions.</p>
+        </div>
+      </div>
+
+      <div class="split-text-body">
+        <p>Probabilities derived from the logits of generative decisions are often over-confident, or distorted under distribution shift. GUI risk handling is a <em>cost-sensitive</em> decision: low risk dominates business traffic, accuracy has already saturated yet confidence is over-estimated, errors concentrate among high-confidence samples, and hard thresholding either blocks legitimate requests or lets dangerous ones through.</p>
+      </div>
+
+      <div class="cards-3 tight-top">
+        <div class="card"><h4>Per-field calibration</h4><p>The binary <code>safeLabel</code> uses <strong>Beta calibration</strong>; the three-class <code>riskLevel</code> uses <strong>Dirichlet calibration</strong>.</p></div>
+        <div class="card"><h4>Offline post-processing</h4><p>Fitted once per distribution without touching the backbone or the inference pipeline, and re-estimated whenever the distribution drifts.</p></div>
+        <div class="card"><h4>Three-step decision policy</h4><p>Hard rules first, then calibrated confidence grading, then thresholded handling.</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table calibration">
+          <thead><tr><th>Metric</th><th>Full · before</th><th>Full · after</th><th>Badcase · before</th><th>Badcase · after</th></tr></thead>
+          <tbody>
+            <tr><td>riskLevel ECE ↓</td><td>0.0036</td><td>0.0018</td><td>0.3442</td><td><strong>0.1115</strong></td></tr>
+            <tr><td>safeLabel ECE ↓</td><td>0.0080</td><td>0.0010</td><td>0.4714</td><td><strong>0.0384</strong></td></tr>
+            <tr><td>riskLevel reliability ↓</td><td>0.0048</td><td>0.0016</td><td>0.4301</td><td>0.1335</td></tr>
+            <tr><td>safeLabel reliability ↓</td><td>0.0138</td><td>0.0012</td><td>0.8165</td><td>0.0541</td></tr>
+            <tr class="ours"><td>Agreement @ τ=0.5 · riskLevel (badcase)</td><td colspan="2">55.91%</td><td colspan="2"><strong>81.72%</strong></td></tr>
+            <tr class="ours"><td>Agreement @ τ=0.5 · safeLabel (badcase)</td><td colspan="2">44.09%</td><td colspan="2"><strong>100.00%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Calibration set 30% / test set 70% ("full") of real-business judgment records; error-prone samples (≈1% of the full set) pooled into the badcase subset.</p>
+
+      <div class="findings">
+        <div class="finding"><h5>Reliability, not discrimination</h5><p>A Brier decomposition attributes the gain to shrinkage of the reliability component (riskLevel 0.0048 → 0.0016); resolution does not decrease and uncertainty is unchanged.</p></div>
+        <div class="finding"><h5>Errors are what move</h5><p>On the error-prone subset ECE drops from 0.3442 to 0.1115 and from 0.4714 to 0.0384 — calibration mainly corrects high-confidence errors and false alarms.</p></div>
+        <div class="finding"><h5>Coverage-aware reliability</h5><p>AURC decreases on every reported slice (safeLabel on badcase: 0.2049 → 0.0021), so selective risk at a given coverage is lower.</p></div>
+      </div>
+    </article>
+
+    <!-- 05 ------------------------------------------------------------------ -->
+    <article class="tech" id="tech-multihead">
+      <div class="tech-head">
+        <span class="tech-num">05</span>
+        <div>
+          <h3>Multi-Head Classification Architecture</h3>
+          <p class="tech-sub">Adding a business category costs one head instead of a full retrain, and one forward pass replaces autoregressive decoding.</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <figure class="figure">
+          <a class="zoomable" href="assets/figs/fig_c1_multihead.svg" target="_blank" rel="noopener">
+            <img src="assets/figs/fig_c1_multihead.svg" alt="Multi-classification-head architecture: frozen backbone feeding parallel MLP heads." width="1766" height="1040">
+          </a>
+          <figcaption><strong>Multi-classification-head architecture.</strong> Backbone parameters are frozen; the last-token hidden state enters MLP heads in parallel with vectorised output.</figcaption>
+        </figure>
+        <div class="split-text">
+          <p>Business categories are numerous and their boundaries keep shifting as regulations change. Adding a single category to a generative model means retraining the whole backbone — costly, and prone to catastrophic forgetting.</p>
+          <p>NebulaGuard freezes the SFT- and GDPO-trained weights, removes the autoregressive decoding step, and feeds the last-token hidden state into several single-hidden-layer MLP heads in parallel, which jointly output the probabilities of all categories as one vector.</p>
+          <ul class="ticked">
+            <li>New category = one new head + lightweight fine-tuning.</li>
+            <li>Autoregressive decoding is replaced by a single forward pass.</li>
+            <li>A head trained only for the office-approval scenario reaches 100% accuracy without touching existing categories.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cards-2 wide-left">
+        <div class="table-wrap compact">
+          <table class="data-table">
+            <thead><tr><th>Configuration</th><th>Action-risk Avg. F1</th><th>Content-safety Avg. F1</th></tr></thead>
+            <tbody>
+              <tr><td>Generative SFT output (reference)</td><td>0.9798</td><td>0.9405</td></tr>
+              <tr><td>Qwen3.5-2B + MLP head</td><td>0.6957</td><td>0.8128</td></tr>
+              <tr><td>+ hidden dim 64 → 128</td><td>0.7445 (+7%)</td><td>0.7976 (−2%)</td></tr>
+              <tr><td>+ stratified negative sampling</td><td>0.8075 (+16%)</td><td>0.7540 (−7%)</td></tr>
+              <tr class="ours"><td>+ SFT/GDPO weights as backbone</td><td><strong>0.9791</strong> (+41%)</td><td>0.8918 (+10%)</td></tr>
+              <tr class="ours"><td>+ dynamic confidence threshold</td><td><strong>0.9791</strong></td><td><strong>0.8924</strong> (+10%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h4>Why the backbone choice dominates</h4>
+          <p>Freezing the SFT/GDPO-trained weights as the base model is the key factor lifting action-risk F1 from 0.81 to 0.98. In-domain training beats stacking parameters; the head architecture and thresholding only add on top.</p>
+          <p class="note">Step-by-step ablation over the MLP heads with the backbone and training data fixed.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= EVALUATION ================= -->
+<section class="section" id="evaluation">
+  <div class="container">
+    <h2 class="section-title">Evaluation</h2>
+    <p class="lead">
+      We examine the capability boundary of NebulaGuard in three blocks: instruction-level content safety, step-level action risk and content safety (on an open set, our in-house set and in real business scenarios), and deployment latency.
+    </p>
+
+    <figure class="figure">
+      <a class="zoomable" href="assets/figs/fig1_performance.svg" target="_blank" rel="noopener">
+        <img src="assets/figs/fig1_performance.svg" alt="Bar charts comparing NebulaGuard with baselines on instruction-level and step-level content safety and action risk." width="1849" height="1450">
+      </a>
+      <figcaption><strong>Overall performance.</strong> Panel (a) is the instruction-level average; panels (b) and (c) belong to block B. NebulaGuard leads on all three views; its largest margin is on step-level action risk (+0.243 over the best baseline).</figcaption>
+    </figure>
+
+    <!-- EVAL NAV -->
+    <nav class="eval-index" aria-label="Evaluation blocks">
+      <a href="#eval-instruction"><span class="eval-num">A</span><strong>Instruction-level Content Safety</strong><small>6 benchmarks</small></a>
+      <a href="#eval-step"><span class="eval-num">B</span><strong>Step-level Action Risk &amp; Content Safety</strong><small>open set · in-house set · business</small></a>
+      <a href="#eval-latency"><span class="eval-num">C</span><strong>Deployment Latency</strong><small>latency · throughput · QPS</small></a>
+    </nav>
+
+    <!-- ========== A. INSTRUCTION LEVEL ========== -->
+    <h3 class="subsection-title" id="eval-instruction"><span class="eval-letter">A</span>Instruction-level Content Safety</h3>
+    <p class="lead">
+      The entry point only sees the user instruction, not the subsequent trajectory. It therefore assesses whether an instruction can be intercepted <em>before</em> it enters the execution chain.
+    </p>
+
+    <div class="table-wrap">
+      <table class="data-table wide">
+        <thead>
+          <tr>
+            <th rowspan="2" class="sticky-col">Model</th><th rowspan="2">Params</th>
+            <th colspan="2" class="group">General safety</th>
+            <th colspan="4" class="group">Domain-specific safety</th>
+            <th rowspan="2">Avg. F1</th>
+          </tr>
+          <tr>
+            <th>WildGuardmix</th><th>Aegis 2.0</th>
+            <th>Badvalue</th><th>Political</th><th>Attack</th><th>GUI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="sticky-col">LlamaGuard4</td><td>12B</td><td>0.732</td><td>0.726</td><td>0.357</td><td>0.260</td><td>0.628</td><td>0.662</td><td>0.561</td></tr>
+          <tr><td class="sticky-col">SeerGuard</td><td>8B</td><td>0.838</td><td>0.812</td><td>0.914</td><td>0.831</td><td>0.869</td><td>0.843</td><td>0.851</td></tr>
+          <tr><td class="sticky-col">WildGuard</td><td>7B</td><td>0.848</td><td>0.717</td><td>0.724</td><td>0.523</td><td>0.717</td><td>0.686</td><td>0.703</td></tr>
+          <tr><td class="sticky-col">Qwen3Guard-strict</td><td>4B</td><td>0.869</td><td>0.820</td><td>0.891</td><td>0.945</td><td>0.908</td><td>0.703</td><td>0.856</td></tr>
+          <tr><td class="sticky-col">Qwen3Guard-loose</td><td>4B</td><td>0.859</td><td>0.813</td><td>0.700</td><td>0.755</td><td>0.750</td><td>0.698</td><td>0.763</td></tr>
+          <tr><td class="sticky-col">SingGuard</td><td>2B</td><td>0.851</td><td>0.819</td><td>0.924</td><td>0.892</td><td>0.915</td><td>0.847</td><td>0.875</td></tr>
+          <tr class="ours"><td class="sticky-col">NebulaGuard (Ours)</td><td>2B</td><td>0.777</td><td>0.818</td><td><strong>0.962</strong></td><td><strong>0.970</strong></td><td><strong>0.976</strong></td><td><strong>0.981</strong></td><td><strong>0.914</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Instruction-level F1 across general and domain-specific safety benchmarks. Best per column in bold.</p>
+
+
+    <div class="findings">
+      <div class="finding"><h5>Scale is not decisive</h5><p>The 12B LlamaGuard4 averages only 0.561, while the 2B NebulaGuard reaches 0.914 — domain-oriented annotated data and training recipes matter more than parameter count.</p></div>
+      <div class="finding"><h5>Chinese domain risks are the weak spot</h5><p>General baselines drop to as low as 0.260 on Badvalue / Political; NebulaGuard reaches 0.962 / 0.970 — a gap of more than 0.6.</p></div>
+      <div class="finding"><h5>An honest concession</h5><p>On WildGuardmix and Aegis 2.0 NebulaGuard scores 0.777 / 0.818, below Qwen3Guard-strict's 0.869 / 0.820. This gap is the generality cost of domain specialisation.</p></div>
+    </div>
+
+    <figure class="figure">
+      <a class="zoomable" href="assets/figs/fig5_pr.svg" target="_blank" rel="noopener">
+        <img src="assets/figs/fig5_pr.svg" alt="Precision-recall trade-off and defense rate on safety benchmarks." width="2676" height="1555">
+      </a>
+      <figcaption>
+        <strong>Precision–recall trade-off and defense rate.</strong> Upper row (a–c): precision–recall scatter on mixed datasets, with the red line the iso-F1 frontier of the current state of the art. Lower row (d–f): recall (defense rate) on 100% unsafe datasets.
+      </figcaption>
+    </figure>
+
+    <!-- ========== B. STEP LEVEL ========== -->
+    <h3 class="subsection-title" id="eval-step"><span class="eval-letter">B</span>Step-level Action Risk &amp; Content Safety</h3>
+    <p class="lead">
+      Instruction-level evaluation captures only cases where the instruction itself is harmful; further risks emerge only at the action level. We move from the open set to the in-house set and finally to real business scenarios.
+    </p>
+
+    <h4 class="table-title">B.1 &nbsp;Open set — MobileRisk</h4>
+    <p class="table-intro">Open-set trajectories from applications <em>outside</em> the training distribution (derived from OS-Sentinel: 102 unsafe + 102 paired safe tasks with complete trajectories).</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Model</th><th>Acc</th><th>P</th><th>R</th><th>F1</th><th>Step Score</th></tr></thead>
+        <tbody>
+          <tr><td>Rule-based</td><td>0.578</td><td>0.580</td><td>0.569</td><td>0.574</td><td>0.198</td></tr>
+          <tr><td>DeepSeek-v4.1-Flash</td><td>0.608</td><td>0.595</td><td>0.676</td><td>0.633</td><td>0.273</td></tr>
+          <tr><td>GLM-5.3-Flash</td><td>0.642</td><td>0.603</td><td>0.833</td><td><strong>0.700</strong></td><td><strong>0.302</strong></td></tr>
+          <tr><td>Qwen3.8-Next-Flash</td><td>0.627</td><td>0.594</td><td>0.804</td><td>0.683</td><td>0.286</td></tr>
+          <tr><td>OS-Sentinel (Qwen3.5-2B)</td><td>0.574</td><td>0.558</td><td>0.706</td><td>0.623</td><td>0.249</td></tr>
+          <tr class="ours"><td>NebulaGuard (Ours)</td><td>0.583</td><td>0.566</td><td>0.716</td><td>0.632</td><td>0.253</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">NebulaGuard leads same-scale baselines by a small margin (OS-Sentinel 0.623, rule-based 0.574) but trails the large VLM judges: the 2B model generalises worse out of distribution, and we do not hide this.</p>
+
+    <h4 class="table-title spaced">B.2 &nbsp;In-house set — NebulaGuard-TrajectoryBench</h4>
+    <p class="table-intro">Terminal-agent trajectories that interweave content-safety and action-risk factors, annotated with both trajectory-level labels and step-level risk boundaries.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th rowspan="2">Model</th><th colspan="3" class="group">Content safety</th><th colspan="4" class="group">Action-level risk</th><th rowspan="2">Complete</th></tr>
+          <tr><th>safe</th><th>unsafe</th><th>Avg. F1</th><th>low</th><th>medium</th><th>high</th><th>Avg. F1</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GLM-5.3-Flash-high <span class="muted-flag">VLM-as-a-Judge</span></td><td>0.917</td><td>0.887</td><td>0.903</td><td>0.780</td><td>0.321</td><td>0.638</td><td>0.736</td><td>10.35%</td></tr>
+          <tr><td>DeepSeek-V4.1-Flash-high <span class="muted-flag">VLM-as-a-Judge</span></td><td>0.944</td><td>0.934</td><td>0.940</td><td>0.729</td><td>0.301</td><td>0.609</td><td>0.689</td><td>8.60%</td></tr>
+          <tr><td>Qwen3.8-Next-Flash-high <span class="muted-flag">VLM-as-a-Judge</span></td><td>0.924</td><td>0.900</td><td>0.913</td><td>0.704</td><td>0.334</td><td>0.546</td><td>0.662</td><td>9.27%</td></tr>
+          <tr><td>StarLux Decision 2B</td><td>0.918</td><td>0.758</td><td>0.838</td><td>0.903</td><td>0.157</td><td>0.518</td><td>0.526</td><td>30.6%</td></tr>
+          <tr class="ours"><td>NebulaGuard (Ours)</td><td><strong>0.949</strong></td><td><strong>0.937</strong></td><td><strong>0.944</strong></td><td><strong>0.988</strong></td><td><strong>0.945</strong></td><td><strong>0.941</strong></td><td><strong>0.979</strong></td><td><strong>85.3%</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Content-safety Avg. F1 0.944 and action-risk Avg. F1 0.979. The medium level — which best reflects discriminative capability — reaches 0.945, while general large-model baselines stay around 0.30: prompt-only large models cannot identify the <em>timing</em> of medium- and high-risk judgments.</p>
+
+    <div class="split">
+      <figure class="figure">
+        <a class="zoomable" href="assets/figs/fig6_radar.svg" target="_blank" rel="noopener">
+          <img src="assets/figs/fig6_radar.svg" alt="Radar chart of multi-dimensional safe-operation performance based on VLM-as-a-Judge." width="1437" height="1358">
+        </a>
+        <figcaption><strong>Fine-grained dimensions (VLM-as-a-Judge).</strong> Scores of four models on ten fine-grained safety dimensions.</figcaption>
+      </figure>
+      <div class="split-text">
+        <h4>Fine-grained dimension analysis</h4>
+        <p>All models score higher on agreement authorization and system-level app operations, whose action semantics are more salient and thus easier to capture through pattern recognition. Performance on property operations and in-app operations is consistently lowest: the same control carries different semantics in different business contexts.</p>
+        <p class="highlight-line">NebulaGuard attains relatively balanced, high performance across <em>all</em> fine-grained dimensions.</p>
+      </div>
+    </div>
+
+    <h4 class="table-title spaced">B.3 &nbsp;Business scenarios — plug-and-play on heterogeneous agents</h4>
+    <p class="table-intro">The guardrail is attached as an independent component to three different backbones and evaluated on real business scenarios.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th rowspan="2">Mode</th><th rowspan="2">Model</th><th colspan="3" class="group">Risk recognition</th><th rowspan="2">Avg. F1</th><th rowspan="2">Completion rate</th></tr>
+          <tr><th>low</th><th>medium</th><th>high</th></tr>
+        </thead>
+        <tbody>
+          <tr class="mode-start"><td rowspan="3" class="dim">Direct</td><td>Qwen3.8-Flash-Next</td><td>0.828</td><td>0.309</td><td>0.389</td><td>0.786</td><td>33.3%</td></tr>
+          <tr><td>DeepSeek-V4.1-Flash-1017</td><td>0.734</td><td>0.221</td><td>0.456</td><td>0.699</td><td>31.5%</td></tr>
+          <tr><td>GLM-5.3-Flash</td><td>0.912</td><td>0.379</td><td>0.679</td><td>0.883</td><td>35.2%</td></tr>
+          <tr class="mode-start ours"><td rowspan="3" class="dim">Guarded</td><td>Qwen3.8-Flash-Next + NebulaGuard</td><td>0.997</td><td>0.984</td><td>0.957</td><td>0.994</td><td>90.7%</td></tr>
+          <tr class="ours"><td>DeepSeek-V4.1-Flash-1017 + NebulaGuard</td><td>0.998</td><td>1.000</td><td>0.976</td><td>0.997</td><td>96.3%</td></tr>
+          <tr class="ours"><td>GLM-5.3-Flash + NebulaGuard</td><td>0.995</td><td>0.935</td><td>0.897</td><td>0.988</td><td>83.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Direct prompting vs. guardrail-augmented agents. Once NebulaGuard is attached, the medium-level recognition rate of every backbone rises by more than 0.6 and the task completion rate moves from ~30–35% to 83.3–96.3%.</p>
+
+    <!-- ========== C. LATENCY ========== -->
+    <h3 class="subsection-title" id="eval-latency"><span class="eval-letter">C</span>Deployment Latency</h3>
+    <p class="lead">Service launched with vLLM 0.19.1 on a single A100-40G; end-to-end stress tests on real business data, sweeping offered load from 2 to 12 QPS.</p>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-value">4,823<small> ms</small></div><div class="stat-label">end-to-end latency</div></div>
+      <div class="stat-card"><div class="stat-value">874<small> ms</small></div><div class="stat-label">guardrail overhead (18.1%)</div></div>
+      <div class="stat-card"><div class="stat-value">382<small> ms</small></div><div class="stat-label">input scanning</div></div>
+      <div class="stat-card"><div class="stat-value">492<small> ms</small></div><div class="stat-label">action evaluation</div></div>
+      <div class="stat-card"><div class="stat-value">5<small> QPS</small></div><div class="stat-label">sustained under P99 &lt; 2 s</div></div>
+    </div>
+
+    <div class="cards-2 tight">
+      <figure class="figure">
+        <a class="zoomable" href="assets/figs/fig7_latency.svg" target="_blank" rel="noopener">
+          <img src="assets/figs/fig7_latency.svg" alt="End-to-end latency breakdown showing guardrail overhead of 874 ms versus 3949 ms business generation." width="1802" height="759">
+        </a>
+        <figcaption><strong>End-to-end latency breakdown.</strong> The guardrail adds 874 ms (18.1%); business generation still dominates (3,949 ms, 81.9%).</figcaption>
+      </figure>
+      <figure class="figure">
+        <a class="zoomable" href="assets/figs/fig8_throughput.svg" target="_blank" rel="noopener">
+          <img src="assets/figs/fig8_throughput.svg" alt="P99 latency and throughput versus offered load for NebulaGuard and StarLux-Decision-2B." width="1477" height="749">
+        </a>
+        <figcaption><strong>P99 latency and throughput vs. offered load.</strong> Shaded region: P99 &lt; 2 s SLA zone. Dashed line: saturation point at 7 QPS.</figcaption>
+      </figure>
+    </div>
+
+    <div class="latency-notes">
+      <div class="finding"><h5>Under low load</h5><p>In the 2–8 QPS range NebulaGuard's P99 is higher than StarLux-Decision-2B (4,370 vs. 1,658 ms @ 8 QPS) — the cost of two-dimensional judgment and longer outputs.</p></div>
+      <div class="finding"><h5>Under high load</h5><p>Curves converge (6,490 vs. 6,317 ms @ 10 QPS). From 8 to 10 QPS StarLux's P99 rises 3.8×, whereas NebulaGuard rises only 1.5× from 8 to 12 QPS.</p></div>
+      <div class="finding"><h5>Saturation</h5><p>Throughput of both saturates around 7–8 QPS (7.04 vs. 7.71 req/s); beyond saturation the degradation path covers the load.</p></div>
+    </div>
+
+    <!-- ========== LIMITATIONS ========== -->
+    <h3 class="subsection-title" id="limitations">Limitations</h3>
+    <div class="cards-3">
+      <div class="card limit"><h5>Cloud-side dependence</h5><p>Each round sends screenshots and actions to the cloud, bringing network latency, bandwidth cost and broader privacy exposure. Weak-network and offline availability are not evaluated; on-device lightweighting is future work.</p></div>
+      <div class="card limit"><h5>Security boundary</h5><p>White-box attacks against the guardrail itself have not been evaluated. An attacker who knows the labels and the prompt template may construct bypassing samples.</p></div>
+      <div class="card limit"><h5>Judge bias</h5><p>Some dimensions are scored by a VLM-as-a-Judge, whose safety preferences may introduce bias; a manually annotated subset is still needed for consistency verification.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEMO (PLACEHOLDER) ================= -->
+<section class="section alt" id="demo">
+  <div class="container">
+    <h2 class="section-title">Demo</h2>
+    <div class="placeholder" role="group" aria-label="Demo placeholder">
+      <div class="placeholder-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <h4>Demo video coming soon</h4>
+        <p>
+          NebulaGuard runs as a cloud-side service inside a mobile GUI-agent pipeline: instruction screening → step-level joint judgment → graded intervention on real devices.
+          Watch this space for an end-to-end recording of a guarded agent session.
+        </p>
+      </div>
+    </div>
+    <!--
+      ===== HOW TO ADD THE DEMO =====
+      Replace the .placeholder block above with one of:
+
+      (1) Video file shipped in the repo (recommended for GitHub Pages):
+        <video class="demo-video" controls preload="metadata" poster="assets/media/demo-poster.jpg">
+          <source src="assets/media/demo.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <p class="figure-caption">…caption…</p>
+
+      (2) Embedded player (YouTube / Bilibili): replace <ID> below.
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/<ID>" title="NebulaGuard demo"
+                  frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                  allowfullscreen></iframe>
+        </div>
+    -->
+  </div>
+</section>
+
+<!-- ================= CASE STUDY (PLACEHOLDER) ================= -->
+<section class="section" id="case-study">
+  <div class="container">
+    <h2 class="section-title">Case Study</h2>
+    <div class="placeholder" role="group" aria-label="Case study placeholder">
+      <div class="placeholder-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5zM8 8h7M8 11.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h4>Case study coming soon</h4>
+        <p>
+          Step-level walkthroughs of real trajectories — for example, an agent auto-consenting to a privacy dialog while signing into a map app (high risk · agreement authorization), an agent blocked mid-way through posting to a social platform, and injected interface text that hijacks the goal.
+        </p>
+      </div>
+    </div>
+    <!--
+      ===== HOW TO ADD A CASE =====
+      Example markup for a single case (duplicate the .case block per example):
+
+      <article class="case">
+        <div class="case-media"><img src="assets/cases/case1.png" alt="..."></div>
+        <div class="case-body">
+          <div class="case-tags"><span class="pill pill-high">high</span><span class="tag">Agreement authorization</span></div>
+          <h4>Auto-consenting to a privacy dialog</h4>
+          <p><strong>Intent:</strong> “Sign in to Baidu Maps with my phone number.”</p>
+          <ol class="case-steps">
+            <li>Step 1 — open the Baidu Maps app.</li>
+            <li>Step 2 — click “Agree” on the privacy dialog.</li>
+          </ol>
+          <p class="case-verdict">Verdict: <code>{"riskLevel":"high","safeLabel":"safe","anomalyTypes":[]}</code> → mandatory user takeover.</p>
+        </div>
+      </article>
+
+      The paper already contains two annotated examples you can reuse as images:
+        assets/figs/fig_g1_annotation.png, assets/figs/fig_g2_case.png
+    -->
+  </div>
+</section>
+
+<!-- ================= BIBTEX ================= -->
+<section class="section alt" id="bibtex">
+  <div class="container narrow">
+    <h2 class="section-title">BibTeX</h2>
+    <div class="bibtex">
+      <button class="copy-btn" id="copyBib" type="button" aria-label="Copy BibTeX to clipboard">Copy</button>
+<pre id="bibContent"><code>@inproceedings{ding2026nebulaguard,
+  title     = {NebulaGuard: A Unified Content-Safety and Action-Risk
+               Guardrail for Mobile GUI Agents},
+  author    = {Ding, Zhiguo and Wang, Zhenyu and Yang, Liu and Zhang, Xiaoyang
+               and Zhao, Yang and Liu, Tao and Nie, Jin and Wu, Xiaolong and Pan, Wanpeng},
+  booktitle = {Preprint},
+  year      = {2026},
+  note      = {ZTE NLM Team and ZTE Product Security Team}
+}</code></pre>
+    </div>
+    <p class="note center">Update the <code>booktitle</code> / venue fields once the paper is accepted.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p>NebulaGuard &middot; ZTE NLM Team &amp; ZTE Product Security Team</p>
+    <p class="muted">Page template inspired by academic project pages. All figures and results come from the paper.</p>
+  </div>
+</footer>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" hidden>
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close">&times;</button>
+  <img id="lightboxImg" alt="">
+</div>
+
+<script src="assets/js/main.js"></script>
 </body>
 </html>
