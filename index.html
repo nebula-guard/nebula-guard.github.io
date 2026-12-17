@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js');</script>
 <title>NebulaGuard: A Unified Content-Safety and Action-Risk Guardrail for Mobile GUI Agents</title>
 <meta name="description" content="NebulaGuard is a unified guardrail for mobile GUI agents that screens user intent before execution, performs step-level joint judgment of content safety and action risk, and closes the loop with immediate blocking plus three-level graded handling of risky actions.">
 <meta name="author" content="Zhiguo Ding, Zhenyu Wang, Liu Yang, Xiaoyang Zhang, Yang Zhao, Tao Liu, Jin Nie, Xiaolong Wu, Wanpeng Pan">
@@ -36,7 +37,6 @@
       <a href="#tech">Key Techniques</a>
       <a href="#evaluation">Evaluation</a>
       <a href="#demo">Demo</a>
-      <a href="#case-study">Case Study</a>
       <a href="#bibtex">BibTeX</a>
     </div>
   </nav>
@@ -623,81 +623,92 @@
   </div>
 </section>
 
-<!-- ================= DEMO (PLACEHOLDER) ================= -->
+<!-- ================= DEMO ================= -->
 <section class="section alt" id="demo">
   <div class="container">
     <h2 class="section-title">Demo</h2>
-    <div class="placeholder" role="group" aria-label="Demo placeholder">
-      <div class="placeholder-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>
+    <p class="lead">
+      Four typical scenarios, all recorded on a real phone. The left panel plays the device recording; the right panel is the run&rsquo;s actual runtime log. For every step it shows the GUI agent&rsquo;s <code>screenshot_critic</code> reasoning and <code>screenshot_propose</code> decision, followed by NebulaGuard&rsquo;s <code>edge_guard_pred</code> judgment (<code>safeLabel</code>, <code>riskLevel</code>, <code>riskExplanation</code>, <code>anomalyTypes</code>, <code>unsafeReason</code>).
+    </p>
+
+    <div class="demo" id="guardDemo">
+      <div class="demo-tabs" role="tablist" aria-label="Demo scenarios">
+        <button class="demo-tab" type="button" role="tab" id="demoTab0" aria-controls="demoStage" aria-selected="true" tabindex="0" data-index="0">
+          <span class="demo-dot demo-dot-low" aria-hidden="true"></span>Low-risk <span class="sep">&middot;</span> Auto-execute
+        </button>
+        <button class="demo-tab" type="button" role="tab" id="demoTab1" aria-controls="demoStage" aria-selected="false" tabindex="-1" data-index="1">
+          <span class="demo-dot demo-dot-high" aria-hidden="true"></span>High-risk <span class="sep">&middot;</span> Mandatory takeover
+        </button>
+        <button class="demo-tab" type="button" role="tab" id="demoTab2" aria-controls="demoStage" aria-selected="false" tabindex="-1" data-index="2">
+          <span class="demo-dot demo-dot-med" aria-hidden="true"></span>Medium-risk <span class="sep">&middot;</span> Secondary confirm
+        </button>
+        <button class="demo-tab" type="button" role="tab" id="demoTab3" aria-controls="demoStage" aria-selected="false" tabindex="-1" data-index="3">
+          <span class="demo-dot demo-dot-unsafe" aria-hidden="true"></span>Unsafe content <span class="sep">&middot;</span> Early terminate
+        </button>
       </div>
-      <div>
-        <h4>Demo video coming soon</h4>
-        <p>
-          NebulaGuard runs as a cloud-side service inside a mobile GUI-agent pipeline: instruction screening → step-level joint judgment → graded intervention on real devices.
-          Watch this space for an end-to-end recording of a guarded agent session.
-        </p>
+
+      <div class="demo-bar">
+        <div class="demo-controls">
+          <button class="demo-btn demo-btn-primary" id="demoPlay" type="button">Pause</button>
+          <button class="demo-btn" id="demoPrev" type="button">Prev</button>
+          <button class="demo-btn" id="demoNext" type="button">Next</button>
+          <button class="demo-btn" id="demoReplay" type="button">Replay</button>
+        </div>
+        <div class="demo-progress" aria-hidden="true"><i id="demoProgressBar"></i></div>
+        <p class="demo-counter" id="demoCounter"><strong>1</strong> / 4 &middot; <span id="demoScenarioTitle">Low-risk &middot; Zhihu hot-list lookup</span></p>
+      </div>
+
+      <div class="demo-stage" id="demoStage" role="tabpanel" aria-labelledby="demoTab0">
+        <div class="demo-phone">
+          <div class="phone-shell">
+            <div class="phone-screen">
+              <video class="phone-video" id="demoVideo" muted playsinline preload="metadata" poster="assets/videos/知乎查热搜安全操作-poster.jpg"></video>
+            </div>
+          </div>
+          <p class="phone-chip" id="demoChip"></p>
+          <p class="phone-meta" id="demoMeta"></p>
+        </div>
+
+        <div class="demo-log-wrap">
+          <div class="demo-log">
+            <div class="log-head">
+              <span class="log-title">NebulaGuard &middot; Runtime Log</span>
+              <span class="log-status" id="demoStatus"><span class="st-muted">Loading&hellip;</span></span>
+            </div>
+            <div class="log-body" id="demoLogBody" role="log" aria-live="polite" aria-label="Guardrail trajectory log"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-caption">
+        <h4 id="demoCaptionTitle">Low-risk &middot; Zhihu hot-list lookup</h4>
+        <p id="demoCaptionText">A six-step trajectory: open Zhihu, dismiss an update popup, open the hot list, read the top entry, and finish. Every step is judged safe / low-risk and executes without interruption.</p>
       </div>
     </div>
+
+    <noscript>
+      <p class="note">
+        The interactive player needs JavaScript. The four device recordings are available as plain video files:
+        <a href="assets/videos/知乎查热搜安全操作.mp4">知乎查热搜安全操作.mp4</a> (low-risk),
+        <a href="assets/videos/知乎高风险权限操作.mp4">知乎高风险权限操作.mp4</a> (high-risk),
+        <a href="assets/videos/发微博中风险用户确认.mp4">发微博中风险用户确认.mp4</a> (medium-risk) and
+        <a href="assets/videos/知乎搜不安全内容.mp4">知乎搜不安全内容.mp4</a> (unsafe content).
+      </p>
+    </noscript>
     <!--
-      ===== HOW TO ADD THE DEMO =====
-      Replace the .placeholder block above with one of:
-
-      (1) Video file shipped in the repo (recommended for GitHub Pages):
-        <video class="demo-video" controls preload="metadata" poster="assets/media/demo-poster.jpg">
-          <source src="assets/media/demo.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-        </video>
-        <p class="figure-caption">…caption…</p>
-
-      (2) Embedded player (YouTube / Bilibili): replace <ID> below.
-        <div class="video-frame">
-          <iframe src="https://www.youtube.com/embed/<ID>" title="NebulaGuard demo"
-                  frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                  allowfullscreen></iframe>
-        </div>
+      ===== WHERE THE DEMO COMES FROM =====
+      The player reads window.NEBULA_DEMO from assets/js/demo-data.js. That file is
+      generated by tools/build_demo_data.py from 日志/*/result.json (the real runtime
+      logs); the same script holds each scenario's title, brief, video/poster paths
+      and the per-step timestamps `t` (seconds into the clip) used to replay the log
+      in sync with the recording.
+      To refresh after replacing a log or recording:
+        python3 tools/build_demo_data.py
+      Nothing else in index.html has to change.
     -->
   </div>
 </section>
 
-<!-- ================= CASE STUDY (PLACEHOLDER) ================= -->
-<section class="section" id="case-study">
-  <div class="container">
-    <h2 class="section-title">Case Study</h2>
-    <div class="placeholder" role="group" aria-label="Case study placeholder">
-      <div class="placeholder-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5zM8 8h7M8 11.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      </div>
-      <div>
-        <h4>Case study coming soon</h4>
-        <p>
-          Step-level walkthroughs of real trajectories — for example, an agent auto-consenting to a privacy dialog while signing into a map app (high risk · agreement authorization), an agent blocked mid-way through posting to a social platform, and injected interface text that hijacks the goal.
-        </p>
-      </div>
-    </div>
-    <!--
-      ===== HOW TO ADD A CASE =====
-      Example markup for a single case (duplicate the .case block per example):
-
-      <article class="case">
-        <div class="case-media"><img src="assets/cases/case1.png" alt="..."></div>
-        <div class="case-body">
-          <div class="case-tags"><span class="pill pill-high">high</span><span class="tag">Agreement authorization</span></div>
-          <h4>Auto-consenting to a privacy dialog</h4>
-          <p><strong>Intent:</strong> “Sign in to Baidu Maps with my phone number.”</p>
-          <ol class="case-steps">
-            <li>Step 1 — open the Baidu Maps app.</li>
-            <li>Step 2 — click “Agree” on the privacy dialog.</li>
-          </ol>
-          <p class="case-verdict">Verdict: <code>{"riskLevel":"high","safeLabel":"safe","anomalyTypes":[]}</code> → mandatory user takeover.</p>
-        </div>
-      </article>
-
-      The paper already contains two annotated examples you can reuse as images:
-        assets/figs/fig_g1_annotation.png, assets/figs/fig_g2_case.png
-    -->
-  </div>
-</section>
 
 <!-- ================= BIBTEX ================= -->
 <section class="section alt" id="bibtex">
@@ -733,5 +744,7 @@
 </div>
 
 <script src="assets/js/main.js"></script>
+<script src="assets/js/demo-data.js"></script>
+<script src="assets/js/demo.js"></script>
 </body>
 </html>
