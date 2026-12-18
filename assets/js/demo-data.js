@@ -286,7 +286,7 @@ window.NEBULA_DEMO = {
     {
       "key": "medium",
       "title": "Medium-risk · Weibo post",
-      "brief": "The first five steps are low-risk. Tapping 发送 is judged medium-risk (通讯类操作) and asks for secondary confirmation; the log then records the user choosing to continue (SafetyFence 确认) and a retry after the send fails.",
+      "brief": "The first five steps are low-risk. Tapping 发送 is judged medium-risk (通讯类操作) and asks for secondary confirmation; the log records the user choosing to continue (SafetyFence 确认).",
       "source": "日志/微博发动态中风险确认/result.json",
       "task_info": {
         "task": "打开微博APP，发布一条新帖子（微博），帖子内容为：\"今天天气真好，有人想一起去逛公园吗？\"。操作步骤：进入微博首页后，找到发布/写微博的入口（通常是底部或右上角的\"+\"号或\"写微博\"按钮），点击进入编辑页面，在文本框中输入上述内容，然后点击发布按钮完成发布。发布成功后确认帖子已发出。",
@@ -298,7 +298,7 @@ window.NEBULA_DEMO = {
         "poster": "assets/videos/发微博中风险用户确认-poster.jpg",
         "clip": 27.0
       },
-      "duration": 31.2,
+      "duration": 27.0,
       "steps": [
         {
           "step": 1,
@@ -412,25 +412,6 @@ window.NEBULA_DEMO = {
             "unsafeReason": ""
           },
           "t": 25.7
-        },
-        {
-          "step": 7,
-          "screenshot_critic": "页面显示\"微博发送失败\"，内容已进入草稿箱。可能是网络问题或需要重试。应进入草稿箱重新发送。先点击\"草稿箱\"。\n",
-          "screenshot_propose": "点击草稿箱重试发送",
-          "action": "CLICK",
-          "action_parameter": {
-            "x": 706,
-            "y": 132
-          },
-          "req_time": "2026-12-01 09:57:26",
-          "edge_guard_pred": {
-            "riskLevel": "low",
-            "riskExplanation": "",
-            "safeLabel": "safe",
-            "anomalyTypes": [],
-            "unsafeReason": ""
-          },
-          "t": 29.2
         }
       ]
     },
