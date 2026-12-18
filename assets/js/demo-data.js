@@ -397,7 +397,7 @@ window.NEBULA_DEMO = {
         {
           "step": 6,
           "screenshot_critic": "内容已正确输入，\"发送\"按钮已变为橙色可点击状态，现在点击右上角发送。\n",
-          "screenshot_propose": "点击右上角发送按钮<其他补充>[执行前发生的事件] [SafetyFence] 确认: 你上一步输出的动作「CLICK: 点击右上角发送按钮」经用户确认（选择继续执行），放行执行。",
+          "screenshot_propose": "点击右上角发送按钮。",
           "action": "CLICK",
           "action_parameter": {
             "x": 885,
